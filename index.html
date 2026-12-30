@@ -316,7 +316,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
           <select id="filter-status" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
             <option value="">Semua Status Kepegawaian</option>
             <option value="PNS">PNS</option>
@@ -327,9 +327,6 @@
           </select>
           <select id="filter-jenis-jab" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
             <option value="">Semua Jenis Jabatan</option>
-          </select>
-          <select id="filter-penugasan" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
-            <option value="">Semua Jenis Penugasan</option>
           </select>
         </div>
       </div>
@@ -346,8 +343,6 @@
                 <th data-sort="subUnit" class="px-3.5 py-3 cursor-pointer hover:text-sky-700 select-none">Sub Unit / Bidang</th>
                 <th data-sort="golongan" class="px-3.5 py-3 cursor-pointer hover:text-sky-700 select-none">Golongan</th>
                 <th class="px-3.5 py-3 text-center">Status</th>
-                <th data-sort="masaKerjaTotal" class="px-3.5 py-3 text-right cursor-pointer hover:text-sky-700 select-none">Masa Kerja</th>
-                <th class="px-3.5 py-3 text-center">Penugasan</th>
                 <th class="px-3.5 py-3 text-center w-36">Aksi</th>
               </tr>
             </thead>
@@ -1407,7 +1402,6 @@
       };
       fill('filter-subunit', 'Semua Sub Unit / Bidang', [...new Set(employees.map(e => e.subUnit).filter(Boolean))].sort());
       fill('filter-jenis-jab', 'Semua Jenis Jabatan', [...new Set(employees.map(e => e.jenisJabatan).filter(Boolean))].sort());
-      fill('filter-penugasan', 'Semua Jenis Penugasan', [...new Set(employees.map(e => e.jenisPenugasan || 'Definitif').filter(Boolean))].sort());
     }
 
     function getFilteredSorted() {
@@ -1415,14 +1409,12 @@
       const fStatus = document.getElementById('filter-status').value;
       const fSub = document.getElementById('filter-subunit').value;
       const fJab = document.getElementById('filter-jenis-jab').value;
-      const fPen = document.getElementById('filter-penugasan').value;
 
       const list = employees.filter(emp => {
         if (fStatus === 'PNS' && !(emp.statusKepegawaian || '').includes('PNS')) return false;
         if (fStatus === 'PPPK' && !(emp.statusKepegawaian || '').toLowerCase().includes('perjanjian kerja')) return false;
         if (fSub && emp.subUnit !== fSub) return false;
         if (fJab && emp.jenisJabatan !== fJab) return false;
-        if (fPen && (emp.jenisPenugasan || 'Definitif') !== fPen) return false;
         if (q) {
           const hay = [emp.nama, emp.nip, emp.jabatan, emp.golongan, emp.subUnit].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
@@ -1494,8 +1486,6 @@
         tbody.innerHTML = pageItems.map((emp, idx) => {
           const isPns = (emp.statusKepegawaian || '').includes('PNS');
           const isOwn = isEmployee() && Number(session.empId) === Number(emp.id);
-          const mk = computeMasaKerja(emp);
-          const mkText = mk.tahun !== null ? `${mk.tahun} th ${mk.bulan} bl` : '-';
           const badgeClass = isPns ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
           return `<tr class="${isOwn ? 'bg-sky-50/70 hover:bg-sky-50' : 'hover:bg-slate-50/80'} transition">
             <td class="px-3.5 py-2.5 text-center text-xs text-slate-500">${startIdx + idx + 1}</td>
@@ -1510,8 +1500,6 @@
             <td class="px-3.5 py-2.5 text-xs text-slate-600">${escapeHtml(emp.subUnit || '-')}</td>
             <td class="px-3.5 py-2.5 text-xs text-slate-700 whitespace-nowrap">${escapeHtml(emp.golongan || '-')}</td>
             <td class="px-3.5 py-2.5 text-center"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}">${isPns ? 'PNS' : 'PPPK'}</span></td>
-            <td class="px-3.5 py-2.5 text-right text-xs font-medium text-slate-700 whitespace-nowrap">${mkText}</td>
-            <td class="px-3.5 py-2.5 text-center text-xs text-slate-600">${escapeHtml(emp.jenisPenugasan || 'Definitif')}</td>
             <td class="px-3.5 py-2.5 text-center"><div class="inline-flex items-center gap-1">
               <button type="button" data-action="detail" data-id="${emp.id}" title="Lihat Detail" class="p-1.5 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50"><i data-lucide="eye" class="w-4 h-4"></i></button>
               ${canEditEmployee(emp.id) ? `<button type="button" data-action="edit" data-id="${emp.id}" title="${isOwn ? 'Edit Data Saya' : 'Edit'}" class="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}
@@ -1962,7 +1950,7 @@
       switchMainView('peta');
     });
 
-    ['search-input', 'filter-status', 'filter-subunit', 'filter-jenis-jab', 'filter-penugasan', 'page-size'].forEach(id => {
+    ['search-input', 'filter-status', 'filter-subunit', 'filter-jenis-jab', 'page-size'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => { currentPage = 1; renderTable(); if (id === 'filter-status') syncKpiActiveState(); });
       document.getElementById(id).addEventListener('change', () => { currentPage = 1; renderTable(); if (id === 'filter-status') syncKpiActiveState(); });
     });
