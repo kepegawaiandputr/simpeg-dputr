@@ -236,7 +236,7 @@
     </div>
 
     <!-- KPI STRIP -->
-    <section id="main-kpi-strip" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+    <section id="main-kpi-strip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <button id="kpi-card-all" type="button" data-kpi-filter="" class="kpi-card text-left bg-white rounded-xl border-2 border-sky-400/70 p-4 shadow-sm hover:shadow-md hover:border-sky-500 transition flex items-center gap-3.5 cursor-pointer">
         <div class="w-10 h-10 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
           <i data-lucide="users" class="w-5 h-5"></i>
@@ -255,13 +255,22 @@
           <p id="kpi-pns" class="text-2xl font-bold text-blue-700 leading-tight">0</p>
         </div>
       </button>
-      <button id="kpi-card-pppk" type="button" data-kpi-filter="PPPK" class="kpi-card text-left bg-white rounded-xl border-2 border-slate-200/80 p-4 shadow-sm hover:shadow-md hover:border-emerald-400 transition flex items-center gap-3.5 cursor-pointer">
+      <button id="kpi-card-pppk-penuh" type="button" data-kpi-filter="PPPK Penuh Waktu" class="kpi-card text-left bg-white rounded-xl border-2 border-slate-200/80 p-4 shadow-sm hover:shadow-md hover:border-emerald-400 transition flex items-center gap-3.5 cursor-pointer">
         <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
           <i data-lucide="badge-check" class="w-5 h-5"></i>
         </div>
         <div>
-          <p class="text-xs font-medium text-slate-500">PPPK</p>
-          <p id="kpi-pppk" class="text-2xl font-bold text-emerald-700 leading-tight">0</p>
+          <p class="text-xs font-medium text-slate-500">PPPK Penuh Waktu</p>
+          <p id="kpi-pppk-penuh" class="text-2xl font-bold text-emerald-700 leading-tight">0</p>
+        </div>
+      </button>
+      <button id="kpi-card-pppk-paruh" type="button" data-kpi-filter="PPPK Paruh Waktu" class="kpi-card text-left bg-white rounded-xl border-2 border-slate-200/80 p-4 shadow-sm hover:shadow-md hover:border-amber-400 transition flex items-center gap-3.5 cursor-pointer">
+        <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+          <i data-lucide="clock-3" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-500">PPPK Paruh Waktu</p>
+          <p id="kpi-pppk-paruh" class="text-2xl font-bold text-amber-700 leading-tight">0</p>
         </div>
       </button>
     </section>
@@ -320,7 +329,8 @@
           <select id="filter-status" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
             <option value="">Semua Status Kepegawaian</option>
             <option value="PNS">PNS</option>
-            <option value="PPPK">PPPK</option>
+            <option value="PPPK Penuh Waktu">PPPK Penuh Waktu</option>
+            <option value="PPPK Paruh Waktu">PPPK Paruh Waktu</option>
           </select>
           <select id="filter-subunit" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
             <option value="">Semua Sub Unit / Bidang</option>
@@ -386,6 +396,20 @@
         <div class="bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm">
           <h3 class="text-sm font-bold text-slate-900 mb-3">Jenis Jabatan</h3>
           <div class="h-64"><canvas id="chart-jenis-jab"></canvas></div>
+        </div>
+        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+            <h3 class="text-sm font-bold text-slate-900">Grafik Status Kepegawaian per Sub Unit / Bidang</h3>
+            <span class="text-[11px] text-slate-500">Perbandingan PNS, PPPK Penuh Waktu &amp; PPPK Paruh Waktu</span>
+          </div>
+          <div class="h-72"><canvas id="chart-status-subunit"></canvas></div>
+        </div>
+        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+            <h3 class="text-sm font-bold text-slate-900">Grafik Pegawai Berdasarkan Jabatan</h3>
+            <span id="chart-jabatan-subtitle" class="text-[11px] text-slate-500">Top 15 jabatan terbanyak</span>
+          </div>
+          <div class="h-96"><canvas id="chart-jabatan-detail"></canvas></div>
         </div>
       </div>
     </section>
@@ -687,7 +711,7 @@
         </div>
 
         <div data-form-panel="kepegawaian" class="form-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Status Kepegawaian</label><select id="f-status-kep" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white"><option>PNS Daerah Kota Cirebon</option><option>Pegawai Pemerintah dengan Perjanjian Kerja Daerah Kota Cirebon</option></select></div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Status Kepegawaian</label><select id="f-status-kep" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white"><option value="PNS Daerah Kota Cirebon">PNS Daerah Kota Cirebon</option><option value="PPPK Penuh Waktu">PPPK Penuh Waktu</option><option value="PPPK Paruh Waktu">PPPK Paruh Waktu</option></select></div>
           <div><label class="block text-xs font-semibold text-slate-700 mb-1">Sub Unit / Bidang</label><input id="f-subunit" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></div>
           <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1">Jabatan</label><input id="f-jabatan" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></div>
           <div><label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Jabatan</label><select id="f-jenis-jab" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white"><option>Fungsional Umum/Pelaksana</option><option>Fungsional Tertentu</option><option>Struktural</option></select></div>
@@ -1404,6 +1428,26 @@
       fill('filter-jenis-jab', 'Semua Jenis Jabatan', [...new Set(employees.map(e => e.jenisJabatan).filter(Boolean))].sort());
     }
 
+    function getEmpStatusInfo(emp) {
+      const s = String((emp && emp.statusKepegawaian) || '').trim();
+      const sl = s.toLowerCase();
+      if (sl.includes('pns')) {
+        return { key: 'PNS', label: 'PNS', formValue: 'PNS Daerah Kota Cirebon', badgeClass: 'bg-blue-50 text-blue-700 border-blue-200' };
+      }
+      if (sl.includes('paruh waktu')) {
+        return { key: 'PPPK Paruh Waktu', label: 'PPPK Paruh Waktu', formValue: 'PPPK Paruh Waktu', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' };
+      }
+      if (sl.includes('penuh waktu')) {
+        return { key: 'PPPK Penuh Waktu', label: 'PPPK Penuh Waktu', formValue: 'PPPK Penuh Waktu', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+      }
+      const gol = String((emp && emp.golongan) || '').trim();
+      const isPenuh = gol !== '' && gol !== '-' && gol !== '—';
+      if (isPenuh) {
+        return { key: 'PPPK Penuh Waktu', label: 'PPPK Penuh Waktu', formValue: 'PPPK Penuh Waktu', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+      }
+      return { key: 'PPPK Paruh Waktu', label: 'PPPK Paruh Waktu', formValue: 'PPPK Paruh Waktu', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' };
+    }
+
     function getFilteredSorted() {
       const q = document.getElementById('search-input').value.trim().toLowerCase();
       const fStatus = document.getElementById('filter-status').value;
@@ -1411,8 +1455,7 @@
       const fJab = document.getElementById('filter-jenis-jab').value;
 
       const list = employees.filter(emp => {
-        if (fStatus === 'PNS' && !(emp.statusKepegawaian || '').includes('PNS')) return false;
-        if (fStatus === 'PPPK' && !(emp.statusKepegawaian || '').toLowerCase().includes('perjanjian kerja')) return false;
+        if (fStatus && getEmpStatusInfo(emp).key !== fStatus) return false;
         if (fSub && emp.subUnit !== fSub) return false;
         if (fJab && emp.jenisJabatan !== fJab) return false;
         if (q) {
@@ -1444,7 +1487,8 @@
       const map = [
         ['kpi-card-all', '', 'border-sky-400/70'],
         ['kpi-card-pns', 'PNS', 'border-blue-400'],
-        ['kpi-card-pppk', 'PPPK', 'border-emerald-400']
+        ['kpi-card-pppk-penuh', 'PPPK Penuh Waktu', 'border-emerald-400'],
+        ['kpi-card-pppk-paruh', 'PPPK Paruh Waktu', 'border-amber-400']
       ];
       map.forEach(([id, val, activeClass]) => {
         const el = document.getElementById(id);
@@ -1456,17 +1500,20 @@
         el.classList.toggle('ring-offset-1', active);
         el.classList.toggle('ring-sky-200', active && val === '');
         el.classList.toggle('ring-blue-200', active && val === 'PNS');
-        el.classList.toggle('ring-emerald-200', active && val === 'PPPK');
+        el.classList.toggle('ring-emerald-200', active && val === 'PPPK Penuh Waktu');
+        el.classList.toggle('ring-amber-200', active && val === 'PPPK Paruh Waktu');
       });
     }
 
     function updateKPIs() {
       const total = employees.length;
-      const pns = employees.filter(e => (e.statusKepegawaian || '').includes('PNS')).length;
-      const pppk = employees.filter(e => (e.statusKepegawaian || '').toLowerCase().includes('perjanjian kerja')).length;
+      const pns = employees.filter(e => getEmpStatusInfo(e).key === 'PNS').length;
+      const pppkPenuh = employees.filter(e => getEmpStatusInfo(e).key === 'PPPK Penuh Waktu').length;
+      const pppkParuh = employees.filter(e => getEmpStatusInfo(e).key === 'PPPK Paruh Waktu').length;
       document.getElementById('kpi-total').textContent = total;
       document.getElementById('kpi-pns').textContent = pns;
-      document.getElementById('kpi-pppk').textContent = pppk;
+      document.getElementById('kpi-pppk-penuh').textContent = pppkPenuh;
+      document.getElementById('kpi-pppk-paruh').textContent = pppkParuh;
       syncKpiActiveState();
     }
 
@@ -1484,9 +1531,9 @@
       else {
         empty.classList.add('hidden');
         tbody.innerHTML = pageItems.map((emp, idx) => {
-          const isPns = (emp.statusKepegawaian || '').includes('PNS');
+          const stInfo = getEmpStatusInfo(emp);
           const isOwn = isEmployee() && Number(session.empId) === Number(emp.id);
-          const badgeClass = isPns ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+          const badgeClass = stInfo.badgeClass;
           return `<tr class="${isOwn ? 'bg-sky-50/70 hover:bg-sky-50' : 'hover:bg-slate-50/80'} transition">
             <td class="px-3.5 py-2.5 text-center text-xs text-slate-500">${startIdx + idx + 1}</td>
             <td class="px-3.5 py-2.5">
@@ -1499,7 +1546,7 @@
             <td class="px-3.5 py-2.5 text-xs text-slate-700 max-w-[220px]">${escapeHtml(emp.jabatan || '-')}</td>
             <td class="px-3.5 py-2.5 text-xs text-slate-600">${escapeHtml(emp.subUnit || '-')}</td>
             <td class="px-3.5 py-2.5 text-xs text-slate-700 whitespace-nowrap">${escapeHtml(emp.golongan || '-')}</td>
-            <td class="px-3.5 py-2.5 text-center"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}">${isPns ? 'PNS' : 'PPPK'}</span></td>
+            <td class="px-3.5 py-2.5 text-center"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap ${badgeClass}">${escapeHtml(stInfo.label)}</span></td>
             <td class="px-3.5 py-2.5 text-center"><div class="inline-flex items-center gap-1">
               <button type="button" data-action="detail" data-id="${emp.id}" title="Lihat Detail" class="p-1.5 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50"><i data-lucide="eye" class="w-4 h-4"></i></button>
               ${canEditEmployee(emp.id) ? `<button type="button" data-action="edit" data-id="${emp.id}" title="${isOwn ? 'Edit Data Saya' : 'Edit'}" class="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}
@@ -1534,10 +1581,11 @@
         type: 'bar', data: { labels: subData.map(d => d[0]), datasets: [{ data: subData.map(d => d[1]), backgroundColor: '#0284c7', borderRadius: 6 }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
       });
-      const pns = employees.filter(e => (e.statusKepegawaian || '').includes('PNS')).length;
-      const pppk = employees.filter(e => (e.statusKepegawaian || '').toLowerCase().includes('perjanjian kerja')).length;
+      const pns = employees.filter(e => getEmpStatusInfo(e).key === 'PNS').length;
+      const pppkPenuh = employees.filter(e => getEmpStatusInfo(e).key === 'PPPK Penuh Waktu').length;
+      const pppkParuh = employees.filter(e => getEmpStatusInfo(e).key === 'PPPK Paruh Waktu').length;
       charts.status = new Chart(document.getElementById('chart-status'), {
-        type: 'doughnut', data: { labels: ['PNS', 'PPPK'], datasets: [{ data: [pns, pppk], backgroundColor: ['#2563eb', '#10b981'], borderWidth: 2, borderColor: '#fff' }] },
+        type: 'doughnut', data: { labels: ['PNS', 'PPPK Penuh Waktu', 'PPPK Paruh Waktu'], datasets: [{ data: [pns, pppkPenuh, pppkParuh], backgroundColor: ['#2563eb', '#10b981', '#f59e0b'], borderWidth: 2, borderColor: '#fff' }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
       });
       const pendData = countBy(e => e.pendidikanTerakhir);
@@ -1550,6 +1598,63 @@
         type: 'pie', data: { labels: jabData.map(d => d[0]), datasets: [{ data: jabData.map(d => d[1]), backgroundColor: ['#0ea5e9', '#f59e0b', '#8b5cf6', '#64748b'], borderWidth: 2, borderColor: '#fff' }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
       });
+
+      const subLabels = subData.map(d => d[0]);
+      const statusCounts = (sub, key) => employees.filter(e => (e.subUnit || 'Tidak Diisi') === sub && getEmpStatusInfo(e).key === key).length;
+      const elStatusSub = document.getElementById('chart-status-subunit');
+      if (elStatusSub) {
+        charts.statusSub = new Chart(elStatusSub, {
+          type: 'bar',
+          data: {
+            labels: subLabels,
+            datasets: [
+              { label: 'PNS', data: subLabels.map(s => statusCounts(s, 'PNS')), backgroundColor: '#2563eb', borderRadius: 4 },
+              { label: 'PPPK Penuh Waktu', data: subLabels.map(s => statusCounts(s, 'PPPK Penuh Waktu')), backgroundColor: '#10b981', borderRadius: 4 },
+              { label: 'PPPK Paruh Waktu', data: subLabels.map(s => statusCounts(s, 'PPPK Paruh Waktu')), backgroundColor: '#f59e0b', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' }, tooltip: { mode: 'index', intersect: false } },
+            scales: {
+              x: { stacked: true },
+              y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+            }
+          }
+        });
+      }
+
+      const jabAll = countBy(e => (e.jabatan || '').trim());
+      const jabTop = jabAll.slice(0, 15);
+      const subTitleEl = document.getElementById('chart-jabatan-subtitle');
+      if (subTitleEl) {
+        subTitleEl.textContent = jabAll.length > 15 ? `Menampilkan 15 dari ${jabAll.length} jabatan terbanyak` : `Total ${jabAll.length} jabatan`;
+      }
+      const elJabDetail = document.getElementById('chart-jabatan-detail');
+      if (elJabDetail) {
+        charts.jabDetail = new Chart(elJabDetail, {
+          type: 'bar',
+          data: {
+            labels: jabTop.map(d => d[0].length > 46 ? d[0].slice(0, 45) + '…' : d[0]),
+            datasets: [{ label: 'Jumlah Pegawai', data: jabTop.map(d => d[1]), backgroundColor: '#0ea5e9', borderRadius: 5 }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  title: items => (items && items.length ? jabTop[items[0].dataIndex][0] : '')
+                }
+              }
+            },
+            scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+          }
+        });
+      }
     }
 
     function refreshAll() {
@@ -1623,7 +1728,7 @@
       document.getElementById('f-telepon').value = emp.telepon || '';
       document.getElementById('f-email').value = emp.email || '';
       document.getElementById('f-alamat').value = emp.alamat || '';
-      document.getElementById('f-status-kep').value = emp.statusKepegawaian || 'PNS Daerah Kota Cirebon';
+      document.getElementById('f-status-kep').value = getEmpStatusInfo(emp).formValue;
       document.getElementById('f-subunit').value = emp.subUnit || '';
       document.getElementById('f-jabatan').value = emp.jabatan || '';
       document.getElementById('f-jenis-jab').value = emp.jenisJabatan || 'Fungsional Umum/Pelaksana';
@@ -2648,12 +2753,12 @@
         listEl.innerHTML = '<div class="py-8 text-center text-slate-500 text-xs">Belum ada pegawai yang menempati jabatan ini.</div>';
       } else {
         listEl.innerHTML = emps.map(emp => {
-          const isPns = (emp.statusKepegawaian || '').includes('PNS');
+          const stInfo = getEmpStatusInfo(emp);
           return `<div class="rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/60">
             <div class="min-w-0">
               <div class="font-bold text-slate-900 flex items-center gap-2 flex-wrap">
                 <span>${escapeHtml(emp.nama)}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${isPns ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">${isPns ? 'PNS' : 'PPPK'}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${stInfo.badgeClass}">${escapeHtml(stInfo.label)}</span>
               </div>
               <div class="text-xs text-slate-600 font-mono mt-0.5">${escapeHtml(emp.nip || '-')} • ${escapeHtml(emp.golongan || '-')}</div>
               <div class="text-[11px] text-slate-500">${escapeHtml(emp.subUnit || '-')}</div>
