@@ -1239,7 +1239,7 @@
     let docPendingFile = null;
     let activityLogs = [];
     let currentPage = 1;
-    let sortKey = 'no';
+    let sortKey = 'eselon';
     let sortDir = 'asc';
     let detailActiveId = null;
     let pendingImportRecords = [];
@@ -1448,6 +1448,32 @@
       return { key: 'PPPK Paruh Waktu', label: 'PPPK Paruh Waktu', formValue: 'PPPK Paruh Waktu', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' };
     }
 
+    function formatNamaGelar(emp) {
+      const clean = v => {
+        const s = String(v || '').trim();
+        return (!s || s === '-' || s === '—' || s.toLowerCase() === 'null') ? '' : s;
+      };
+      const nama = clean(emp && emp.nama);
+      const gd = clean(emp && emp.gelarDepan);
+      const gb = clean(emp && emp.gelarBelakang);
+      if (!nama) return '-';
+      const prefix = gd ? (gd + ' ') : '';
+      const suffix = gb ? (nama.endsWith(',') ? (' ' + gb) : (', ' + gb)) : '';
+      return prefix + nama + suffix;
+    }
+
+    function getEselonRank(eselon) {
+      const s = String(eselon || '').trim().toUpperCase().replace(/[\s/]+/g, '.');
+      const map = {
+        'I.A': 1, 'I.B': 2,
+        'II.A': 3, 'II.B': 4,
+        'III.A': 5, 'III.B': 6,
+        'IV.A': 7, 'IV.B': 8,
+        'V.A': 9, 'V.B': 10
+      };
+      return Object.prototype.hasOwnProperty.call(map, s) ? map[s] : 999;
+    }
+
     function getFilteredSorted() {
       const q = document.getElementById('search-input').value.trim().toLowerCase();
       const fStatus = document.getElementById('filter-status').value;
@@ -1459,12 +1485,17 @@
         if (fSub && emp.subUnit !== fSub) return false;
         if (fJab && emp.jenisJabatan !== fJab) return false;
         if (q) {
-          const hay = [emp.nama, emp.nip, emp.jabatan, emp.golongan, emp.subUnit].join(' ').toLowerCase();
+          const hay = [formatNamaGelar(emp), emp.nama, emp.gelarDepan, emp.gelarBelakang, emp.nip, emp.jabatan, emp.golongan, emp.eselon, emp.subUnit].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
       list.sort((a, b) => {
+        if (sortKey === 'eselon') {
+          const ra = getEselonRank(a.eselon), rb = getEselonRank(b.eselon);
+          if (ra !== rb) return sortDir === 'asc' ? (ra - rb) : (rb - ra);
+          return String(a.nama || '').localeCompare(String(b.nama || ''), 'id', { sensitivity: 'base' });
+        }
         let va, vb;
         if (sortKey === 'masaKerjaTotal') {
           const ma = computeMasaKerja(a), mb = computeMasaKerja(b);
@@ -1538,7 +1569,7 @@
             <td class="px-3.5 py-2.5 text-center text-xs text-slate-500">${startIdx + idx + 1}</td>
             <td class="px-3.5 py-2.5">
               <div class="font-semibold text-slate-900 leading-tight flex items-center gap-1.5 flex-wrap">
-                <span>${escapeHtml(emp.nama)}</span>
+                <span>${escapeHtml(formatNamaGelar(emp))}</span>
                 ${isOwn ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-700 border border-sky-200">Saya</span>' : ''}
               </div>
               <div class="text-xs text-slate-500 font-mono mt-0.5">${escapeHtml(emp.nip || '-')}</div>
