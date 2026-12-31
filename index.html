@@ -70,6 +70,29 @@
     html.dark .scrollbar-thin::-webkit-scrollbar-track { background: #0f172a; }
     html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; }
 
+      @media (min-width: 1024px) {
+      body.admin-sidebar-mode #main-nav { display: none !important; }
+      body.admin-sidebar-mode #admin-sidebar { display: flex !important; }
+      body.admin-sidebar-mode #main-content {
+        margin-left: 15.5rem;
+        max-width: calc(100% - 15.5rem);
+      }
+    }
+    .side-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.625rem 0.85rem;
+      border-radius: 0.6rem;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      transition: background-color 0.15s, color 0.15s;
+      text-align: left;
+    }
+    .side-nav-btn:hover { background-color: #1e293b; color: #ffffff; }
+    .side-nav-btn.side-active { background-color: #0284c7; color: #ffffff; font-weight: 600; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
@@ -214,8 +237,54 @@
     </div>
   </header>
 
+  <!-- SIDE NAVBAR (KHUSUS ADMIN DI DESKTOP) -->
+  <aside id="admin-sidebar" class="hidden fixed left-0 top-16 bottom-0 w-[15.5rem] bg-slate-900 border-r border-slate-800 text-white z-20 flex-col justify-between py-4 px-3 overflow-y-auto scrollbar-thin">
+    <div class="space-y-4">
+      <div class="px-2.5">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Menu Admin</p>
+      </div>
+      <div class="space-y-1">
+        <button type="button" data-side-nav="pegawai" class="side-nav-btn side-active">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+          <span>Data Pegawai</span>
+        </button>
+        <button type="button" data-side-nav="dashboard" class="side-nav-btn">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" data-side-nav="absensi" class="side-nav-btn">
+          <i data-lucide="map-pin-check" class="w-4 h-4 shrink-0"></i>
+          <span>Absensi Non ASN</span>
+        </button>
+        <button type="button" data-side-nav="peta" class="side-nav-btn">
+          <i data-lucide="network" class="w-4 h-4 shrink-0"></i>
+          <span>Peta Jabatan</span>
+        </button>
+        <button type="button" data-side-nav="dokumen" class="side-nav-btn">
+          <i data-lucide="folder-open" class="w-4 h-4 shrink-0"></i>
+          <span>Dokumen</span>
+        </button>
+        <button type="button" data-side-nav="log" class="side-nav-btn">
+          <i data-lucide="activity" class="w-4 h-4 shrink-0"></i>
+          <span>Log</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="pt-4 border-t border-slate-800 space-y-1">
+      <button id="side-btn-settings" type="button" class="side-nav-btn">
+        <i data-lucide="settings" class="w-4 h-4 shrink-0 text-emerald-400"></i>
+        <span>Pengaturan Web</span>
+      </button>
+      <button id="side-btn-logout" type="button" class="side-nav-btn text-rose-300 hover:bg-rose-950/60 hover:text-rose-200">
+        <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+        <span>Keluar Admin</span>
+      </button>
+    </div>
+  </aside>
+
   <!-- MAIN CONTENT -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+  <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
 
     <!-- ACCESS MODE BANNERS -->
     <div id="banner-guest" class="hidden bg-amber-50 border border-amber-200/90 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-amber-900">
@@ -1811,6 +1880,7 @@
         switchMainView('pegawai');
       }
       document.getElementById('nav-dokumen').classList.toggle('hidden', !isLoggedIn());
+      document.body.classList.toggle('admin-sidebar-mode', isAdmin());
       const navAbsEl = document.getElementById('nav-absensi');
       if (navAbsEl) navAbsEl.classList.toggle('hidden', !(isAdmin() || isNonAsn()));
       const absAdmPanel = document.getElementById('abs-panel-admin');
@@ -2523,6 +2593,9 @@
         nb.classList.toggle('bg-sky-600', k === target);
         nb.classList.toggle('text-white', k === target);
         nb.classList.toggle('text-slate-300', k !== target);
+      });
+      document.querySelectorAll('[data-side-nav]').forEach(sb => {
+        sb.classList.toggle('side-active', sb.getAttribute('data-side-nav') === target);
       });
       const mainKpi = document.getElementById('main-kpi-strip');
       if (mainKpi) mainKpi.classList.toggle('hidden', target === 'absensi' || target === 'peta' || target === 'dokumen' || target === 'log');
@@ -4211,17 +4284,38 @@
         openChangePassModal();
       }
     });
+    document.querySelectorAll('[data-side-nav]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-side-nav');
+        if (!target) return;
+        if ((target === 'peta' || target === 'log' || target === 'absensi') && !isAdmin()) return;
+        switchMainView(target);
+      });
+    });
+    const sideBtnSettings = document.getElementById('side-btn-settings');
+    if (sideBtnSettings) {
+      sideBtnSettings.addEventListener('click', () => {
+        if (isAdmin()) openSettingsModal();
+      });
+    }
+    const sideBtnLogout = document.getElementById('side-btn-logout');
+    if (sideBtnLogout) {
+      sideBtnLogout.addEventListener('click', () => handleLogout());
+    }
+
     document.getElementById('prof-act-logout').addEventListener('click', () => {
       document.getElementById('profile-dropdown').classList.add('hidden');
       if (isNonAsn()) {
-        absSession = null;
-        absCurrentGps = null;
-        absGpsCheckedOnce = false;
-        absTodayRecordCache = null;
-        sessionStorage.removeItem('simpeg_nonasn_session');
-        updateAuthUI();
-        switchMainView('pegawai');
-        showToast('Anda telah keluar dari akun Non ASN.');
+        openConfirm('Keluar Akun Non ASN', 'Yakin ingin keluar dari akun Absensi Non ASN?', () => {
+          absSession = null;
+          absCurrentGps = null;
+          absGpsCheckedOnce = false;
+          absTodayRecordCache = null;
+          sessionStorage.removeItem('simpeg_nonasn_session');
+          updateAuthUI();
+          switchMainView('pegawai');
+          showToast('Anda telah keluar dari akun Non ASN.');
+        });
       } else {
         handleLogout();
       }
