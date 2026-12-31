@@ -194,6 +194,10 @@
           <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
           <span>Dashboard</span>
         </button>
+        <button id="nav-absensi" type="button" class="w-full lg:w-auto px-3 py-2 lg:py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2 lg:gap-1.5 whitespace-nowrap shrink-0 text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="map-pin-check" class="w-4 h-4 shrink-0"></i>
+          <span>Absensi Non ASN</span>
+        </button>
         <button id="nav-peta" type="button" class="hidden w-full lg:w-auto px-3 py-2 lg:py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2 lg:gap-1.5 whitespace-nowrap shrink-0 text-slate-300 hover:bg-slate-800 hover:text-white">
           <i data-lucide="network" class="w-4 h-4 shrink-0"></i>
           <span>Peta Jabatan</span>
@@ -682,7 +686,177 @@
         <div id="log-empty-state" class="hidden py-12 text-center text-slate-500 text-sm">Belum ada catatan aktivitas login/logout.</div>
       </div>
     </section>
+
+    <!-- VIEW: ABSENSI KEHADIRAN NON ASN -->
+    <section id="view-absensi" class="hidden space-y-4">
+      <!-- HEADER / LOKASI / JAM REALTIME -->
+      <div class="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="map-pin-check" class="w-5 h-5 text-sky-600 shrink-0"></i>
+              <span>Absensi Kehadiran Non ASN</span>
+            </h2>
+            <p class="text-xs text-slate-600">
+              Titik Lokasi: <b id="abs-lokasi-nama">Dinas Pekerjaan Umum dan Tata Ruang Kota Cirebon</b>
+              <span class="hidden sm:inline"> • </span><span id="abs-lokasi-alamat" class="block sm:inline text-slate-500">Jl. Terusan Pemuda No. 1, Sunyaragi, Kec. Kesambi, Kota Cirebon</span>
+            </p>
+            <p class="text-[11px] text-slate-500 font-mono" id="abs-lokasi-coord">Koordinat: -6.73092, 108.53833 • Radius maks: 150 m</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-right">
+              <p id="abs-live-date" class="text-[10px] text-slate-300 leading-tight">-</p>
+              <p id="abs-live-clock" class="text-base sm:text-lg font-bold font-mono tracking-wider leading-tight">--:--:-- WIB</p>
+            </div>
+            <button id="btn-abs-config" type="button" class="hidden px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="settings" class="w-4 h-4 text-slate-500"></i>
+              <span>Atur Lokasi</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ATURAN JAM RINGKAS -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-2 text-[11px]">
+          <div class="rounded-lg bg-indigo-50 border border-indigo-200/80 px-2.5 py-1.5 text-indigo-800"><b>&lt; 06.00</b>: Masuk di bawah ketentuan jam</div>
+          <div class="rounded-lg bg-emerald-50 border border-emerald-200/80 px-2.5 py-1.5 text-emerald-800"><b>06.00 – 07.30</b>: Masuk tepat waktu</div>
+          <div class="rounded-lg bg-amber-50 border border-amber-200/80 px-2.5 py-1.5 text-amber-800"><b>07.31 – 12.00</b>: Masuk telat</div>
+          <div class="rounded-lg bg-orange-50 border border-orange-200/80 px-2.5 py-1.5 text-orange-800"><b>12.01 – 15.59</b>: Pulang kerja (lebih awal)</div>
+          <div class="rounded-lg bg-sky-50 border border-sky-200/80 px-2.5 py-1.5 text-sky-800 col-span-2 lg:col-span-1"><b>16.00 – 23.59</b>: Pulang kerja</div>
+        </div>
+
+        <!-- FORM ABSENSI -->
+        <div class="pt-3 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+          <div class="lg:col-span-4">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Nama Pegawai Non ASN</label>
+            <select id="abs-select-nama" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white">
+              <option value="">-- Memuat daftar Non ASN --</option>
+            </select>
+          </div>
+          <div class="lg:col-span-3">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Verifikasi NIK (16 Digit)</label>
+            <input id="abs-input-nik" type="text" inputmode="numeric" maxlength="16" placeholder="Pilih nama atau ketik NIK" class="w-full text-sm font-mono border border-slate-300 rounded-lg px-3 py-2 bg-white" />
+          </div>
+          <div class="lg:col-span-2">
+            <button id="btn-abs-cek-gps" type="button" class="w-full h-[38px] px-3 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="locate-fixed" class="w-4 h-4"></i>
+              <span>Cek GPS</span>
+            </button>
+          </div>
+          <div class="lg:col-span-3">
+            <button id="btn-abs-submit" type="button" class="w-full h-[38px] px-4 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition">
+              <i data-lucide="fingerprint" class="w-4 h-4"></i>
+              <span id="abs-submit-label">Absen Sekarang</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="abs-gps-status" class="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+          <span>Status GPS: Belum dicek. Tekan <b>Cek GPS</b> atau langsung tekan <b>Absen Sekarang</b>.</span>
+          <a id="abs-maps-link" href="https://www.google.com/maps?q=-6.73092,108.53833" target="_blank" rel="noopener" class="text-sky-600 hover:underline font-semibold whitespace-nowrap">Lihat Titik Kantor di Maps</a>
+        </div>
+      </div>
+
+      <!-- KPI REKAP HARIAN -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <p class="text-[11px] font-medium text-slate-500">Total Non ASN</p>
+          <p id="abs-kpi-total" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <p class="text-[11px] font-medium text-slate-500">Masuk Tepat Waktu</p>
+          <p id="abs-kpi-tepat" class="text-2xl font-bold text-emerald-700 mt-0.5">0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <p class="text-[11px] font-medium text-slate-500">Masuk Telat / &lt; 06.00</p>
+          <p id="abs-kpi-telat" class="text-2xl font-bold text-amber-600 mt-0.5">0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <p class="text-[11px] font-medium text-slate-500">Tidak Hadir / Belum Lengkap</p>
+          <p id="abs-kpi-belum" class="text-2xl font-bold text-rose-600 mt-0.5">0</p>
+        </div>
+      </div>
+
+      <!-- TABEL REKAP HARIAN -->
+      <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Rekap Kehadiran Non ASN</h3>
+            <p id="abs-rekap-info" class="text-[11px] text-slate-500">Pilih tanggal untuk melihat status masuk, pulang, dan keterangan.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="abs-filter-date" type="date" class="h-9 text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 bg-white" />
+            <button id="btn-abs-reload" type="button" class="h-9 px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Muat Ulang</span>
+            </button>
+            <button id="btn-abs-export" type="button" class="h-9 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export Excel</span>
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto scrollbar-thin">
+          <table class="w-full text-left border-collapse min-w-[860px]">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                <th class="px-3 py-3 w-11 text-center">No</th>
+                <th class="px-3 py-3">Nama / NIK</th>
+                <th class="px-3 py-3">Sub Unit</th>
+                <th class="px-3 py-3 text-center">Jam Masuk</th>
+                <th class="px-3 py-3 text-center">Status Masuk</th>
+                <th class="px-3 py-3 text-center">Jam Pulang</th>
+                <th class="px-3 py-3 text-center">Status Pulang</th>
+                <th class="px-3 py-3">Keterangan</th>
+                <th id="abs-th-aksi" class="hidden px-3 py-3 text-center w-16">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="abs-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
+
+  <!-- MODAL: PENGATURAN TITIK LOKASI ABSENSI (KHUSUS ADMIN) -->
+  <div id="modal-abs-config" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-sky-400"></i>Atur Titik Lokasi Absensi</h3>
+        <button id="btn-close-abs-config" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Nama Lokasi</label>
+          <input id="abs-cfg-nama" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Alamat</label>
+          <input id="abs-cfg-alamat" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Latitude</label>
+            <input id="abs-cfg-lat" type="number" step="any" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Longitude</label>
+            <input id="abs-cfg-lng" type="number" step="any" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Radius Maksimal (meter)</label>
+          <input id="abs-cfg-radius" type="number" min="10" max="10000" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <button id="btn-abs-cfg-use-gps" type="button" class="w-full py-2 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 font-semibold transition">Gunakan Titik GPS Saya Saat Ini</button>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button id="btn-cancel-abs-config" type="button" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold">Batal</button>
+        <button id="btn-save-abs-config" type="button" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Simpan Lokasi</button>
+      </div>
+    </div>
+  </div>
+
 
   <!-- MODAL: FORM TAMBAH / EDIT -->
   <div id="modal-form" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
@@ -2074,8 +2248,8 @@
 
     // EVENTS
     function switchMainView(target) {
-      const views = { pegawai: 'view-pegawai', dashboard: 'view-dashboard', peta: 'view-peta', dokumen: 'view-dokumen', log: 'view-log' };
-      const navs = { pegawai: 'nav-pegawai', dashboard: 'nav-dashboard', peta: 'nav-peta', dokumen: 'nav-dokumen', log: 'nav-log' };
+      const views = { pegawai: 'view-pegawai', dashboard: 'view-dashboard', absensi: 'view-absensi', peta: 'view-peta', dokumen: 'view-dokumen', log: 'view-log' };
+      const navs = { pegawai: 'nav-pegawai', dashboard: 'nav-dashboard', absensi: 'nav-absensi', peta: 'nav-peta', dokumen: 'nav-dokumen', log: 'nav-log' };
       Object.keys(views).forEach(k => {
         document.getElementById(views[k]).classList.toggle('hidden', k !== target);
         const nb = document.getElementById(navs[k]);
@@ -2084,10 +2258,11 @@
         nb.classList.toggle('text-slate-300', k !== target);
       });
       const mainKpi = document.getElementById('main-kpi-strip');
-      if (mainKpi) mainKpi.classList.toggle('hidden', target === 'peta' || target === 'dokumen' || target === 'log');
+      if (mainKpi) mainKpi.classList.toggle('hidden', target === 'absensi' || target === 'peta' || target === 'dokumen' || target === 'log');
       if (target === 'dashboard') renderCharts();
       if (target === 'peta' && isAdmin()) renderPetaJabatan();
       if (target === 'dokumen' && isLoggedIn()) loadDocuments();
+      if (target === 'absensi') loadAbsensiNonAsn();
       if (target === 'log' && isAdmin()) loadActivityLogs();
       closeMobileMenu();
     }
@@ -3769,6 +3944,348 @@
     applyThemeMode(currentThemeMode);
     loadBootstrap();
     if (window.lucide) lucide.createIcons();
+  
+    /* ==================== ABSENSI KEHADIRAN NON ASN ==================== */
+    let absMaster = [];
+    let absRecords = [];
+    let absConfig = {
+      namaLokasi: 'Dinas Pekerjaan Umum dan Tata Ruang Kota Cirebon',
+      alamat: 'Jl. Terusan Pemuda No. 1, Sunyaragi, Kec. Kesambi, Kota Cirebon',
+      lat: -6.73092,
+      lng: 108.53833,
+      radiusMeter: 150
+    };
+    let absCurrentGps = null;
+    let absClockTimer = null;
+
+    function absCalcDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function absGetWibParts() {
+      const now = new Date();
+      const fmtDate = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta', weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+      }).format(now);
+      const fmtTime = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      }).format(now);
+      const [hh, mm] = fmtTime.split(':').map(Number);
+      const isoDate = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).format(now);
+      return { dateText: fmtDate, timeText: fmtTime, isoDate, totalMin: hh * 60 + mm };
+    }
+
+    function startAbsClock() {
+      const tick = () => {
+        const w = absGetWibParts();
+        const dEl = document.getElementById('abs-live-date');
+        const cEl = document.getElementById('abs-live-clock');
+        const lblEl = document.getElementById('abs-submit-label');
+        if (dEl) dEl.textContent = w.dateText;
+        if (cEl) cEl.textContent = `${w.timeText} WIB`;
+        if (lblEl) {
+          lblEl.textContent = w.totalMin <= 720 ? 'Absen Masuk Sekarang' : 'Absen Pulang Sekarang';
+        }
+      };
+      tick();
+      if (absClockTimer) clearInterval(absClockTimer);
+      absClockTimer = setInterval(tick, 1000);
+    }
+
+    function renderAbsConfigBanner() {
+      document.getElementById('abs-lokasi-nama').textContent = absConfig.namaLokasi || '-';
+      document.getElementById('abs-lokasi-alamat').textContent = absConfig.alamat || '';
+      document.getElementById('abs-lokasi-coord').textContent =
+        `Koordinat: ${Number(absConfig.lat).toFixed(5)}, ${Number(absConfig.lng).toFixed(5)} • Radius maks: ${absConfig.radiusMeter} m`;
+      const ml = document.getElementById('abs-maps-link');
+      if (ml) ml.href = `https://www.google.com/maps?q=${absConfig.lat},${absConfig.lng}`;
+      const btnCfg = document.getElementById('btn-abs-config');
+      if (btnCfg) btnCfg.classList.toggle('hidden', !isAdmin());
+      const thAksi = document.getElementById('abs-th-aksi');
+      if (thAksi) thAksi.classList.toggle('hidden', !isAdmin());
+    }
+
+    function absBadgeClass(text) {
+      const t = String(text || '').toLowerCase();
+      if (!t || t === '-') return 'bg-slate-100 text-slate-500 border-slate-200';
+      if (t.includes('tepat waktu') || t === 'pulang kerja') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (t.includes('telat') || t.includes('lebih awal')) return 'bg-amber-50 text-amber-700 border-amber-200';
+      if (t.includes('di bawah ketentuan')) return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+      if (t.includes('tidak hadir') || t.includes('tidak absen')) return 'bg-rose-50 text-rose-700 border-rose-200';
+      return 'bg-sky-50 text-sky-700 border-sky-200';
+    }
+
+    function populateAbsSelect() {
+      const sel = document.getElementById('abs-select-nama');
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">-- Pilih Nama Pegawai Non ASN --</option>' +
+        absMaster.map(m => `<option value="${escapeHtml(m.nik)}">${escapeHtml(m.nama)} — ${escapeHtml(m.subUnit)}</option>`).join('');
+      if (prev) sel.value = prev;
+    }
+
+    function renderAbsTable() {
+      const tbody = document.getElementById('abs-table-body');
+      if (!tbody) return;
+      const byNik = {};
+      absRecords.forEach(r => { byNik[String(r.nik).replace(/\D/g, '')] = r; });
+
+      let tepat = 0, telatAtauPagi = 0, belumLengkap = 0;
+      const rowsHtml = absMaster.map((m, idx) => {
+        const key = String(m.nik).replace(/\D/g, '');
+        const rec = byNik[key] || null;
+        const jamM = rec ? (rec.jamMasuk || '') : '';
+        const stM = rec ? (rec.statusMasuk || '') : '';
+        const jamP = rec ? (rec.jamPulang || '') : '';
+        const stP = rec ? (rec.statusPulang || '') : '';
+
+        let ket = 'Tidak Hadir Kerja';
+        if (!jamM && !jamP) {
+          ket = 'Tidak Hadir Kerja';
+          belumLengkap++;
+        } else if (!jamM && jamP) {
+          ket = 'Masuk Tidak Absen';
+          belumLengkap++;
+        } else if (jamM && !jamP) {
+          ket = 'Pulang Tidak Absen';
+          belumLengkap++;
+        } else {
+          ket = rec.keterangan || `${stM} • ${stP}`;
+        }
+
+        if (stM === 'Masuk tepat waktu') tepat++;
+        else if (stM === 'Masuk telat' || stM === 'Masuk di bawah ketentuan jam') telatAtauPagi++;
+
+        const mLink = (rec && rec.latMasuk && rec.lngMasuk)
+          ? `<a href="https://www.google.com/maps?q=${rec.latMasuk},${rec.lngMasuk}" target="_blank" rel="noopener" class="text-[10px] text-sky-600 hover:underline block">${escapeHtml(rec.jarakMasuk || '0')} m</a>`
+          : '';
+        const pLink = (rec && rec.latPulang && rec.lngPulang)
+          ? `<a href="https://www.google.com/maps?q=${rec.latPulang},${rec.lngPulang}" target="_blank" rel="noopener" class="text-[10px] text-sky-600 hover:underline block">${escapeHtml(rec.jarakPulang || '0')} m</a>`
+          : '';
+
+        return `<tr class="hover:bg-slate-50/80 transition">
+          <td class="px-3 py-2.5 text-center text-slate-500">${idx + 1}</td>
+          <td class="px-3 py-2.5">
+            <div class="font-semibold text-slate-900 leading-tight">${escapeHtml(m.nama)}</div>
+            <div class="text-[11px] font-mono text-slate-500 mt-0.5">${escapeHtml(m.nik)}</div>
+          </td>
+          <td class="px-3 py-2.5 text-slate-600">${escapeHtml(m.subUnit)}</td>
+          <td class="px-3 py-2.5 text-center font-mono whitespace-nowrap">${jamM ? `<b>${escapeHtml(jamM)}</b>${mLink}` : '<span class="text-slate-400">-</span>'}</td>
+          <td class="px-3 py-2.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap ${absBadgeClass(stM)}">${escapeHtml(stM || '-')}</span></td>
+          <td class="px-3 py-2.5 text-center font-mono whitespace-nowrap">${jamP ? `<b>${escapeHtml(jamP)}</b>${pLink}` : '<span class="text-slate-400">-</span>'}</td>
+          <td class="px-3 py-2.5 text-center"><span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap ${absBadgeClass(stP)}">${escapeHtml(stP || '-')}</span></td>
+          <td class="px-3 py-2.5"><span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap ${absBadgeClass(ket)}">${escapeHtml(ket)}</span></td>
+          ${isAdmin() ? `<td class="px-3 py-2.5 text-center">${rec ? `<button type="button" data-del-abs="${escapeHtml(rec.id)}" title="Hapus record absensi" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '-'}</td>` : ''}
+        </tr>`;
+      }).join('');
+
+      tbody.innerHTML = rowsHtml || '<tr><td colspan="9" class="py-8 text-center text-slate-500">Belum ada data master Non ASN.</td></tr>';
+      document.getElementById('abs-kpi-total').textContent = absMaster.length;
+      document.getElementById('abs-kpi-tepat').textContent = tepat;
+      document.getElementById('abs-kpi-telat').textContent = telatAtauPagi;
+      document.getElementById('abs-kpi-belum').textContent = belumLengkap;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function loadAbsensiNonAsn() {
+      startAbsClock();
+      const dateInput = document.getElementById('abs-filter-date');
+      if (dateInput && !dateInput.value) dateInput.value = absGetWibParts().isoDate;
+      try {
+        const res = await runServer('getNonAsnAttendanceData', [session.token || '', dateInput ? dateInput.value : ''], 'Memuat data absensi Non ASN...');
+        if (res && res.config) absConfig = res.config;
+        absMaster = Array.isArray(res && res.master) ? res.master : [];
+        absRecords = Array.isArray(res && res.records) ? res.records : [];
+        if (dateInput && res && res.tanggal) dateInput.value = res.tanggal;
+        renderAbsConfigBanner();
+        populateAbsSelect();
+        renderAbsTable();
+        const infoEl = document.getElementById('abs-rekap-info');
+        if (infoEl) infoEl.textContent = `Tanggal: ${res.tanggal || '-'} • Sinkron server: ${res.serverNowWib || '-'}`;
+      } catch (err) {
+        showToast(err.message || 'Gagal memuat data absensi Non ASN.');
+      }
+    }
+
+    function requestGpsLocation() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+          reject(new Error('Browser Anda tidak mendukung fitur GPS / Geolocation.'));
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            const acc = Math.round(pos.coords.accuracy || 0);
+            const dist = Math.round(absCalcDistanceMeters(lat, lng, absConfig.lat, absConfig.lng));
+            absCurrentGps = { lat, lng, acc, dist };
+            const statusEl = document.getElementById('abs-gps-status');
+            if (statusEl) {
+              const inside = dist <= absConfig.radiusMeter;
+              statusEl.className = `rounded-lg border px-3 py-2 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1 ${inside ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'}`;
+              statusEl.innerHTML = `<span>${inside ? '✅ Di dalam area kantor!' : '⚠️ Di luar radius kantor!'} Jarak Anda: <b>${dist} m</b> dari DPUTR (maks ${absConfig.radiusMeter} m, akurasi ±${acc} m).</span>
+                <a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener" class="underline font-semibold whitespace-nowrap">Cek Posisi Saya</a>`;
+            }
+            resolve(absCurrentGps);
+          },
+          err => {
+            const msg = err.code === 1
+              ? 'Izin lokasi (GPS) ditolak. Aktifkan izin lokasi di browser/HP Anda lalu coba lagi.'
+              : 'Gagal mendeteksi lokasi GPS. Pastikan GPS aktif dan berada di area dengan sinyal baik.';
+            reject(new Error(msg));
+          },
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+        );
+      });
+    }
+
+    document.getElementById('nav-absensi').addEventListener('click', () => switchMainView('absensi'));
+    document.getElementById('abs-select-nama').addEventListener('change', (e) => {
+      document.getElementById('abs-input-nik').value = e.target.value || '';
+    });
+    document.getElementById('btn-abs-reload').addEventListener('click', () => loadAbsensiNonAsn());
+    document.getElementById('abs-filter-date').addEventListener('change', () => loadAbsensiNonAsn());
+
+    document.getElementById('btn-abs-cek-gps').addEventListener('click', async () => {
+      const statusEl = document.getElementById('abs-gps-status');
+      if (statusEl) statusEl.innerHTML = '<span>Mendeteksi titik GPS Anda...</span>';
+      try {
+        await requestGpsLocation();
+      } catch (err) {
+        if (statusEl) {
+          statusEl.className = 'rounded-lg border px-3 py-2 text-xs bg-rose-50 border-rose-200 text-rose-800';
+          statusEl.textContent = err.message;
+        }
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('btn-abs-submit').addEventListener('click', async () => {
+      const nik = (document.getElementById('abs-input-nik').value || document.getElementById('abs-select-nama').value || '').replace(/\D/g, '');
+      if (!nik || nik.length < 16) {
+        showToast('Pilih nama pegawai Non ASN atau masukkan 16 digit NIK yang valid.');
+        return;
+      }
+      try {
+        setLoading(true, 'Mengambil titik GPS...');
+        const gps = await requestGpsLocation();
+        setLoading(false);
+        const res = await runServer('submitNonAsnAttendance', [{ nik, lat: gps.lat, lng: gps.lng }], 'Menyimpan absensi...');
+        showToast(`Absen ${res.jenis} berhasil (${res.waktu}) — ${res.status}`);
+        document.getElementById('abs-filter-date').value = res.tanggal;
+        await loadAbsensiNonAsn();
+      } catch (err) {
+        setLoading(false);
+        showToast(err.message || 'Absensi gagal disimpan.');
+      }
+    });
+
+    document.getElementById('abs-table-body').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-abs]');
+      if (!btn || !isAdmin()) return;
+      const recId = btn.getAttribute('data-del-abs');
+      openConfirm('Hapus Absensi', 'Hapus catatan absensi pegawai Non ASN ini?', async () => {
+        try {
+          await runServer('deleteAbsensiRecord', [session.token, recId], 'Menghapus catatan...');
+          showToast('Catatan absensi dihapus.');
+          await loadAbsensiNonAsn();
+        } catch (err) {
+          showToast(err.message || 'Gagal menghapus catatan.');
+        }
+      });
+    });
+
+    document.getElementById('btn-abs-export').addEventListener('click', () => {
+      if (!window.XLSX) { showToast('Library Excel belum siap.'); return; }
+      const tgl = document.getElementById('abs-filter-date').value || absGetWibParts().isoDate;
+      const byNik = {};
+      absRecords.forEach(r => { byNik[String(r.nik).replace(/\D/g, '')] = r; });
+      const data = absMaster.map((m, i) => {
+        const rec = byNik[String(m.nik).replace(/\D/g, '')] || null;
+        const jamM = rec ? (rec.jamMasuk || '') : '';
+        const jamP = rec ? (rec.jamPulang || '') : '';
+        const stM = rec ? (rec.statusMasuk || '') : '';
+        const stP = rec ? (rec.statusPulang || '') : '';
+        let ket = 'Tidak Hadir Kerja';
+        if (!jamM && !jamP) ket = 'Tidak Hadir Kerja';
+        else if (!jamM && jamP) ket = 'Masuk Tidak Absen';
+        else if (jamM && !jamP) ket = 'Pulang Tidak Absen';
+        else ket = rec.keterangan || `${stM} • ${stP}`;
+        return {
+          'No': i + 1,
+          'Tanggal': tgl,
+          'Nama': m.nama,
+          'NIK': m.nik,
+          'Jenis Kelamin': m.jenisKelamin,
+          'Sub Unit': m.subUnit,
+          'Jam Masuk': jamM || '-',
+          'Status Masuk': stM || '-',
+          'Jarak Masuk (m)': rec && rec.jarakMasuk ? rec.jarakMasuk : '-',
+          'Jam Pulang': jamP || '-',
+          'Status Pulang': stP || '-',
+          'Jarak Pulang (m)': rec && rec.jarakPulang ? rec.jarakPulang : '-',
+          'Keterangan': ket
+        };
+      });
+      const ws = XLSX.utils.json_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Absensi Non ASN');
+      XLSX.writeFile(wb, `Absensi_Non_ASN_DPUTR_${tgl}.xlsx`);
+    });
+
+    // Admin Location Config Modal
+    document.getElementById('btn-abs-config').addEventListener('click', () => {
+      document.getElementById('abs-cfg-nama').value = absConfig.namaLokasi || '';
+      document.getElementById('abs-cfg-alamat').value = absConfig.alamat || '';
+      document.getElementById('abs-cfg-lat').value = absConfig.lat;
+      document.getElementById('abs-cfg-lng').value = absConfig.lng;
+      document.getElementById('abs-cfg-radius').value = absConfig.radiusMeter;
+      document.getElementById('modal-abs-config').classList.remove('hidden');
+    });
+    ['btn-close-abs-config', 'btn-cancel-abs-config'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => document.getElementById('modal-abs-config').classList.add('hidden'));
+    });
+    document.getElementById('btn-abs-cfg-use-gps').addEventListener('click', async () => {
+      try {
+        const gps = await requestGpsLocation();
+        document.getElementById('abs-cfg-lat').value = gps.lat.toFixed(6);
+        document.getElementById('abs-cfg-lng').value = gps.lng.toFixed(6);
+        showToast('Koordinat GPS saat ini berhasil diisi.');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+    document.getElementById('btn-save-abs-config').addEventListener('click', async () => {
+      try {
+        const payload = {
+          namaLokasi: document.getElementById('abs-cfg-nama').value.trim(),
+          alamat: document.getElementById('abs-cfg-alamat').value.trim(),
+          lat: Number(document.getElementById('abs-cfg-lat').value),
+          lng: Number(document.getElementById('abs-cfg-lng').value),
+          radiusMeter: Number(document.getElementById('abs-cfg-radius').value)
+        };
+        const res = await runServer('saveAbsensiConfig', [session.token, payload], 'Menyimpan titik lokasi...');
+        absConfig = res.config;
+        renderAbsConfigBanner();
+        document.getElementById('modal-abs-config').classList.add('hidden');
+        showToast('Titik lokasi absensi berhasil disimpan.');
+      } catch (err) {
+        showToast(err.message || 'Gagal menyimpan titik lokasi.');
+      }
+    });
+
   </script>
+
+
 </body>
 </html>
