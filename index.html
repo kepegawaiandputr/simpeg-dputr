@@ -1806,6 +1806,12 @@
       document.getElementById('nav-dokumen').classList.toggle('hidden', !isLoggedIn());
       const navAbsEl = document.getElementById('nav-absensi');
       if (navAbsEl) navAbsEl.classList.toggle('hidden', !(isAdmin() || isNonAsn()));
+      const absAdmPanel = document.getElementById('abs-panel-admin');
+      if (absAdmPanel && !isAdmin()) absAdmPanel.classList.add('hidden');
+      const viewAbsEl = document.getElementById('view-absensi');
+      if (!(isAdmin() || isNonAsn()) && viewAbsEl && !viewAbsEl.classList.contains('hidden')) {
+        switchMainView('pegawai');
+      }
       if (!isAdmin() && !document.getElementById('view-peta').classList.contains('hidden')) {
         switchMainView('pegawai');
       }
