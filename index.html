@@ -83,9 +83,10 @@
   </div>
 
   <!-- TOP NAVIGATION -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-sm border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-sm border-b border-slate-800 w-full">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 min-h-[4rem] flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-2 sm:gap-x-3">
+      <!-- BRAND -->
+      <div class="order-1 flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 lg:flex-initial">
         <div id="brand-logo-box" class="w-9 h-9 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shrink-0 overflow-hidden">
           <img id="brand-logo-img" src="" alt="Logo" class="hidden w-full h-full object-contain p-0.5" />
           <i id="brand-logo-icon" data-lucide="building-2" class="w-5 h-5 text-sky-400"></i>
@@ -96,28 +97,9 @@
         </div>
       </div>
 
-      <nav class="flex items-center gap-1 sm:gap-2">
-        <button id="nav-pegawai" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-sky-600 text-white">
-          <i data-lucide="users" class="w-4 h-4"></i>
-          <span>Data Pegawai</span>
-        </button>
-        <button id="nav-dashboard" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800 hover:text-white">
-          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-          <span>Dashboard</span>
-        </button>
-        <button id="nav-peta" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800 hover:text-white">
-          <i data-lucide="network" class="w-4 h-4"></i>
-          <span>Peta Jabatan</span>
-        </button>
-        <button id="nav-dokumen" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800 hover:text-white">
-          <i data-lucide="folder-open" class="w-4 h-4"></i>
-          <span>Dokumen</span>
-        </button>
-        <button id="nav-log" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800 hover:text-white">
-          <i data-lucide="activity" class="w-4 h-4"></i>
-          <span>Log</span>
-        </button>
-        <div class="h-6 w-px bg-slate-700 mx-1 hidden sm:block"></div>
+      <!-- RIGHT CONTROLS (THEME & LOGIN/PROFILE) -->
+      <div class="order-2 lg:order-3 flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="h-6 w-px bg-slate-700 mx-1 hidden lg:block"></div>
 
         <!-- THEME MENU -->
         <div class="relative">
@@ -142,19 +124,19 @@
         </div>
 
         <!-- GUEST LOGIN BUTTON -->
-        <button id="btn-auth-toggle" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-amber-500/20 text-amber-300 border border-amber-400/30 hover:bg-amber-500/30">
+        <button id="btn-auth-toggle" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 whitespace-nowrap bg-amber-500/20 text-amber-300 border border-amber-400/30 hover:bg-amber-500/30">
           <i id="auth-toggle-icon" data-lucide="lock" class="w-4 h-4"></i>
           <span id="auth-toggle-label">Login</span>
         </button>
 
         <!-- PROFILE DROPDOWN (SHOWN WHEN LOGGED IN) -->
         <div id="profile-menu-wrapper" class="hidden relative">
-          <button id="btn-profile-menu" type="button" class="pl-1.5 pr-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex items-center gap-2 max-w-[190px] sm:max-w-[230px]">
+          <button id="btn-profile-menu" type="button" class="pl-1.5 pr-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex items-center gap-1.5 sm:gap-2 max-w-[160px] sm:max-w-[230px]">
             <span id="profile-avatar" class="w-7 h-7 rounded-full bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs font-bold flex items-center justify-center shrink-0">P</span>
             <span id="profile-name-short" class="text-xs font-semibold text-white truncate hidden sm:inline">Profil</span>
             <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
           </button>
-          <div id="profile-dropdown" class="hidden absolute right-0 mt-1.5 w-64 bg-white rounded-xl border border-slate-200 shadow-xl py-2 z-40 text-xs">
+          <div id="profile-dropdown" class="hidden absolute right-0 mt-1.5 w-64 max-w-[calc(100vw-1.5rem)] bg-white rounded-xl border border-slate-200 shadow-xl py-2 z-40 text-xs">
             <div class="px-3.5 pb-2.5 mb-1.5 border-b border-slate-100">
               <div class="flex items-center justify-between gap-2">
                 <p id="profile-full-name" class="font-bold text-slate-900 text-sm leading-snug truncate">-</p>
@@ -195,6 +177,35 @@
             </button>
           </div>
         </div>
+
+        <!-- MOBILE MENU HAMBURGER BUTTON -->
+        <button id="btn-mobile-menu" type="button" aria-label="Buka Menu Navigasi" aria-expanded="false" aria-controls="main-nav" class="lg:hidden p-2 rounded-lg text-slate-200 hover:bg-slate-800 hover:text-white border border-slate-700/80 transition flex items-center justify-center shrink-0">
+          <i id="mobile-menu-icon" data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- MENU TABS (COLLAPSE DROPDOWN ON MOBILE, INLINE ON DESKTOP) -->
+      <nav id="main-nav" class="hidden lg:flex order-3 lg:order-2 w-full lg:w-auto lg:ml-auto flex-col lg:flex-row lg:items-center gap-1 sm:gap-1.5 border-t border-slate-800 lg:border-t-0 py-2.5 lg:py-0">
+        <button id="nav-pegawai" type="button" class="w-full lg:w-auto px-3 py-2 lg:py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2 lg:gap-1.5 whitespace-nowrap shrink-0 bg-sky-600 text-white">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+          <span>Data Pegawai</span>
+        </button>
+        <button id="nav-dashboard" type="button" class="w-full lg:w-auto px-3 py-2 lg:py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2 lg:gap-1.5 whitespace-nowrap shrink-0 text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+          <span>Dashboard</span>
+        </button>
+        <button id="nav-peta" type="button" class="hidden w-full lg:w-auto px-3 py-2 lg:py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2 lg:gap-1.5 whitespace-nowrap shrink-0 text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="network" class="w-4 h-4 shrink-0"></i>
+          <span>Peta Jabatan</span>
+        </button>
+        <button id="nav-dokumen" type="button" class="hidden w-full lg:w-auto px-3 py-2 lg:py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2 lg:gap-1.5 whitespace-nowrap shrink-0 text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="folder-open" class="w-4 h-4 shrink-0"></i>
+          <span>Dokumen</span>
+        </button>
+        <button id="nav-log" type="button" class="hidden w-full lg:w-auto px-3 py-2 lg:py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2 lg:gap-1.5 whitespace-nowrap shrink-0 text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="activity" class="w-4 h-4 shrink-0"></i>
+          <span>Log</span>
+        </button>
       </nav>
     </div>
   </header>
@@ -2078,7 +2089,38 @@
       if (target === 'peta' && isAdmin()) renderPetaJabatan();
       if (target === 'dokumen' && isLoggedIn()) loadDocuments();
       if (target === 'log' && isAdmin()) loadActivityLogs();
+      closeMobileMenu();
     }
+
+    function setMobileMenuOpen(open) {
+      const nav = document.getElementById('main-nav');
+      const btn = document.getElementById('btn-mobile-menu');
+      if (!nav || !btn) return;
+      nav.classList.toggle('hidden', !open);
+      nav.classList.toggle('flex', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.innerHTML = `<i data-lucide="${open ? 'x' : 'menu'}" class="w-5 h-5"></i>`;
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeMobileMenu() {
+      setMobileMenuOpen(false);
+    }
+    const mobileMenuBtn = document.getElementById('btn-mobile-menu');
+    if (mobileMenuBtn) {
+      mobileMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nav = document.getElementById('main-nav');
+        const isOpen = nav && !nav.classList.contains('hidden');
+        setMobileMenuOpen(!isOpen);
+      });
+    }
+    document.addEventListener('click', (e) => {
+      const header = document.querySelector('header');
+      const nav = document.getElementById('main-nav');
+      if (nav && !nav.classList.contains('hidden') && header && !header.contains(e.target)) {
+        closeMobileMenu();
+      }
+    });
     document.getElementById('nav-pegawai').addEventListener('click', () => switchMainView('pegawai'));
     document.getElementById('nav-dashboard').addEventListener('click', () => switchMainView('dashboard'));
     document.getElementById('nav-peta').addEventListener('click', () => {
