@@ -4392,7 +4392,7 @@
       const dateInput = document.getElementById('abs-filter-date');
       if (dateInput && !dateInput.value) dateInput.value = absGetWibParts().isoDate;
       try {
-        const res = await runServer('getNonAsnAttendanceData', [session.token, dateInput ? dateInput.value : ''], 'Memuat rekap absensi Non ASN...');
+        const res = await runServer('getNonAsnAttendanceData', [sessionToken, dateInput ? dateInput.value : ''], 'Memuat rekap absensi Non ASN...');
         if (res.config) absConfig = res.config;
         absMaster = Array.isArray(res.master) ? res.master : [];
         absRecords = Array.isArray(res.records) ? res.records : [];
@@ -4630,7 +4630,7 @@
         const recId = delBtn.getAttribute('data-del-abs');
         openConfirm('Hapus Absensi', 'Hapus catatan absensi pegawai Non ASN ini?', async () => {
           try {
-            await runServer('deleteAbsensiRecord', [session.token, recId], 'Menghapus catatan...');
+            await runServer('deleteAbsensiRecord', [sessionToken, recId], 'Menghapus catatan...');
             showToast('Catatan absensi dihapus.');
             await loadAbsAdminRekap();
           } catch (err) {
@@ -4680,7 +4680,7 @@
           lamaSakitHari: Number(document.getElementById('abs-edit-days').value || 1),
           alasanIjin: document.getElementById('abs-edit-alasan').value.trim()
         };
-        const res = await runServer('adminUpdateAbsensiRecord', [session.token, payload], 'Menyimpan perubahan...');
+        const res = await runServer('adminUpdateAbsensiRecord', [sessionToken, payload], 'Menyimpan perubahan...');
         document.getElementById('modal-abs-edit').classList.add('hidden');
         showToast(`Absensi diperbarui: ${res.keterangan}`);
         await loadAbsAdminRekap();
@@ -4745,7 +4745,7 @@
           lng: Number(document.getElementById('abs-cfg-lng').value),
           radiusMeter: Number(document.getElementById('abs-cfg-radius').value)
         };
-        const res = await runServer('saveAbsensiConfig', [session.token, payload], 'Menyimpan titik lokasi...');
+        const res = await runServer('saveAbsensiConfig', [sessionToken, payload], 'Menyimpan titik lokasi...');
         absConfig = res.config;
         renderAbsConfigBanner();
         document.getElementById('modal-abs-config').classList.add('hidden');
