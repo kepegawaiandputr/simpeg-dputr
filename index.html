@@ -4101,7 +4101,7 @@
       const dateInput = document.getElementById('abs-filter-date');
       if (dateInput && !dateInput.value) dateInput.value = absGetWibParts().isoDate;
       try {
-        const res = await runServer('getNonAsnAttendanceData', [session.token || '', dateInput ? dateInput.value : ''], 'Memuat data absensi Non ASN...');
+        const res = await runServer('getNonAsnAttendanceData', [(session && session.token) ? session.token : '', dateInput ? dateInput.value : ''], 'Memuat data absensi Non ASN...');
         if (res && res.config) absConfig = res.config;
         absMaster = Array.isArray(res && res.master) ? res.master : [];
         absRecords = Array.isArray(res && res.records) ? res.records : [];
