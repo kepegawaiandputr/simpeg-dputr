@@ -740,14 +740,7 @@
                 <p id="abs-live-date" class="text-[10px] text-slate-300 leading-tight">-</p>
                 <p id="abs-live-clock" class="text-base sm:text-lg font-bold font-mono tracking-wider leading-tight">--:--:-- WIB</p>
               </div>
-              <button id="btn-abs-prof-pass" type="button" class="px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
-                <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-                <span>Ganti Password</span>
-              </button>
-              <button id="btn-abs-prof-logout" type="button" class="px-3 py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold flex items-center gap-1.5 transition">
-                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                <span>Keluar</span>
-              </button>
+
             </div>
           </div>
 
@@ -803,8 +796,9 @@
               <input id="abs-leave-tgl" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white text-sm" />
             </div>
             <div id="abs-leave-days-wrap" class="hidden">
-              <label class="block font-semibold text-slate-700 mb-1">Jangka Waktu Sakit (Hari)</label>
-              <input id="abs-leave-days" type="number" min="1" max="30" value="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white text-sm" />
+              <label class="block font-semibold text-slate-700 mb-1">Tanggal Berakhir Sakit</label>
+              <input id="abs-leave-tgl-end" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white text-sm" />
+              <p id="abs-leave-days-info" class="text-[10px] font-semibold text-violet-700 mt-1">Durasi: 1 hari</p>
             </div>
             <div class="sm:col-span-2 lg:col-span-1">
               <label class="block font-semibold text-slate-700 mb-1">Dokumen Bukti (Wajib)</label>
@@ -961,9 +955,22 @@
             <input id="abs-edit-pulang" type="time" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono" />
           </div>
         </div>
-        <div id="abs-edit-days-wrap" class="hidden">
-          <label class="block font-semibold text-slate-700 mb-1">Jangka Waktu Sakit (Hari)</label>
-          <input id="abs-edit-days" type="number" min="1" max="30" value="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <div id="abs-edit-days-wrap" class="hidden space-y-2">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Tanggal Mulai Sakit</label>
+              <input id="abs-edit-tgl-start" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Tanggal Berakhir Sakit</label>
+              <input id="abs-edit-tgl-end" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <p id="abs-edit-days-info" class="text-[11px] font-semibold text-violet-700">Durasi sakit: 1 hari</p>
+        </div>
+        <div id="abs-edit-file-wrap" class="hidden">
+          <label class="block font-semibold text-slate-700 mb-1">Upload Dokumen Bukti Ijin / Sakit (PDF/JPG/PNG, maks 5 MB)</label>
+          <input id="abs-edit-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white" />
         </div>
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Catatan / Alasan</label>
@@ -4208,6 +4215,9 @@
       document.getElementById('profile-dropdown').classList.add('hidden');
       if (isNonAsn()) {
         absSession = null;
+        absCurrentGps = null;
+        absGpsCheckedOnce = false;
+        absTodayRecordCache = null;
         sessionStorage.removeItem('simpeg_nonasn_session');
         updateAuthUI();
         switchMainView('pegawai');
@@ -4235,7 +4245,70 @@
       radiusMeter: 150
     };
     let absCurrentGps = null;
+    let absGpsCheckedOnce = false;
+    let absTodayRecordCache = null;
     let absClockTimer = null;
+
+    function calcDaysInclusiveClient(startIso, endIso) {
+      if (!startIso || !endIso) return 1;
+      const sp = String(startIso).split('-').map(Number);
+      const ep = String(endIso).split('-').map(Number);
+      if (sp.length !== 3 || ep.length !== 3) return 1;
+      const sd = Date.UTC(sp[0], sp[1] - 1, sp[2]);
+      const ed = Date.UTC(ep[0], ep[1] - 1, ep[2]);
+      if (ed < sd) return 0;
+      return Math.round((ed - sd) / 86400000) + 1;
+    }
+
+    function updateSickDaysInfo(startId, endId, infoId, prefix) {
+      const s = document.getElementById(startId)?.value || '';
+      const e = document.getElementById(endId)?.value || s;
+      const infoEl = document.getElementById(infoId);
+      if (!infoEl) return;
+      const days = calcDaysInclusiveClient(s, e);
+      if (days <= 0) {
+        infoEl.textContent = 'Tanggal berakhir tidak boleh lebih awal dari tanggal mulai.';
+        infoEl.className = 'text-[10px] font-semibold text-rose-600 mt-1';
+      } else {
+        infoEl.textContent = `${prefix}: ${days} hari`;
+        infoEl.className = 'text-[10px] font-semibold text-violet-700 mt-1';
+      }
+    }
+
+    function syncAbsSubmitButtonState() {
+      const btn = document.getElementById('btn-abs-submit');
+      const lbl = document.getElementById('abs-submit-label');
+      if (!btn || !lbl) return;
+      const w = absGetWibParts();
+      const rec = absTodayRecordCache;
+      if (rec && (rec.jenisIjin === 'Ijin' || rec.jenisIjin === 'Sakit')) {
+        btn.disabled = true;
+        btn.classList.add('opacity-60', 'cursor-not-allowed');
+        lbl.textContent = `${rec.keterangan || rec.jenisIjin} Tercatat`;
+        return;
+      }
+      if (w.totalMin <= 720) {
+        if (rec && rec.jamMasuk) {
+          btn.disabled = true;
+          btn.classList.add('opacity-60', 'cursor-not-allowed');
+          lbl.textContent = `Absen Masuk Selesai (${rec.jamMasuk})`;
+        } else {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60', 'cursor-not-allowed');
+          lbl.textContent = 'Absen Masuk Sekarang';
+        }
+      } else {
+        if (rec && rec.jamPulang) {
+          btn.disabled = true;
+          btn.classList.add('opacity-60', 'cursor-not-allowed');
+          lbl.textContent = `Absen Pulang Selesai (${rec.jamPulang})`;
+        } else {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60', 'cursor-not-allowed');
+          lbl.textContent = 'Absen Pulang Sekarang';
+        }
+      }
+    }
 
     function absCalcDistanceMeters(lat1, lon1, lat2, lon2) {
       const R = 6371000;
@@ -4271,7 +4344,7 @@
         const lblEl = document.getElementById('abs-submit-label');
         if (dEl) dEl.textContent = w.dateText;
         if (cEl) cEl.textContent = `${w.timeText} WIB`;
-        if (lblEl) lblEl.textContent = w.totalMin <= 720 ? 'Absen Masuk Sekarang' : 'Absen Pulang Sekarang';
+        syncAbsSubmitButtonState();
       };
       tick();
       if (absClockTimer) clearInterval(absClockTimer);
@@ -4354,6 +4427,14 @@
         renderAbsConfigBanner();
 
         const today = res.todayRecord;
+        absTodayRecordCache = today || null;
+        syncAbsSubmitButtonState();
+        const tglEndEl = document.getElementById('abs-leave-tgl-end');
+        if (tglEndEl && !tglEndEl.value) tglEndEl.value = (tglInput && tglInput.value) ? tglInput.value : absGetWibParts().isoDate;
+        if (!absGpsCheckedOnce) {
+          absGpsCheckedOnce = true;
+          requestGpsLocation().catch(() => {});
+        }
         const sumEl = document.getElementById('abs-today-summary');
         if (sumEl) {
           if (!today) {
@@ -4472,15 +4553,43 @@
           pos => {
             const lat = pos.coords.latitude;
             const lng = pos.coords.longitude;
-            const acc = Math.round(pos.coords.accuracy || 0);
-            const dist = Math.round(absCalcDistanceMeters(lat, lng, absConfig.lat, absConfig.lng));
-            absCurrentGps = { lat, lng, acc, dist };
+            const acc = Number(pos.coords.accuracy || 0);
+            const accRound = Math.round(acc);
+            const gpsTimestamp = Number(pos.timestamp || Date.now());
+            const decCount = v => { const s = String(v); return s.includes('.') ? s.split('.')[1].length : 0; };
             const statusEl = document.getElementById('abs-gps-status');
+
+            // Deteksi indikasi Fake GPS / Mock Location di sisi client
+            if (!isFinite(acc) || acc <= 0 || acc > 250) {
+              const msg = `Akurasi GPS tidak wajar (±${accRound} m). Matikan aplikasi Fake GPS / Mock Location dan coba lagi.`;
+              if (statusEl) { statusEl.className = 'rounded-lg border px-3 py-2 text-xs bg-rose-50 border-rose-200 text-rose-800'; statusEl.textContent = msg; }
+              reject(new Error(msg)); return;
+            }
+            if (decCount(lat) < 4 || decCount(lng) < 4) {
+              const msg = 'Koordinat GPS terindikasi tidak asli (presisi terlalu rendah). Gunakan GPS asli perangkat.';
+              if (statusEl) { statusEl.className = 'rounded-lg border px-3 py-2 text-xs bg-rose-50 border-rose-200 text-rose-800'; statusEl.textContent = msg; }
+              reject(new Error(msg)); return;
+            }
+            if (Math.abs(Date.now() - gpsTimestamp) > 120000) {
+              const msg = 'Data timestamp GPS kedaluwarsa. Muat ulang halaman dan izinkan GPS langsung.';
+              if (statusEl) { statusEl.className = 'rounded-lg border px-3 py-2 text-xs bg-rose-50 border-rose-200 text-rose-800'; statusEl.textContent = msg; }
+              reject(new Error(msg)); return;
+            }
+
+            const dist = Math.round(absCalcDistanceMeters(lat, lng, absConfig.lat, absConfig.lng));
+            absCurrentGps = { lat, lng, latRaw: String(lat), lngRaw: String(lng), acc: accRound, gpsTimestamp, dist };
             if (statusEl) {
               const inside = dist <= absConfig.radiusMeter;
               statusEl.className = `rounded-lg border px-3 py-2 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1 ${inside ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'}`;
-              statusEl.innerHTML = `<span>${inside ? '✅ Di dalam area kantor!' : '⚠️ Di luar radius kantor!'} Jarak Anda: <b>${dist} m</b> dari DPUTR (maks ${absConfig.radiusMeter} m, akurasi ±${acc} m).</span>
+              statusEl.innerHTML = `<span>${inside ? '✅ Lokasi terkunci di area kantor!' : '⚠️ Di luar radius kantor!'} Jarak: <b>${dist} m</b> dari DPUTR (maks ${absConfig.radiusMeter} m, akurasi ±${accRound} m).</span>
                 <a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener" class="underline font-semibold whitespace-nowrap">Cek Posisi Saya</a>`;
+            }
+            const btnGps = document.getElementById('btn-abs-cek-gps');
+            if (btnGps) {
+              btnGps.disabled = true;
+              btnGps.classList.add('opacity-70', 'cursor-not-allowed');
+              btnGps.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i><span>GPS Terkunci</span>';
+              if (window.lucide) lucide.createIcons();
             }
             resolve(absCurrentGps);
           },
@@ -4516,13 +4625,7 @@
       }
     });
 
-    document.getElementById('btn-abs-prof-logout').addEventListener('click', () => {
-      absSession = null;
-      sessionStorage.removeItem('simpeg_nonasn_session');
-      updateAuthUI();
-      switchMainView('pegawai');
-      showToast('Anda telah keluar dari akun Non ASN.');
-    });
+
 
     document.getElementById('btn-abs-prof-reload').addEventListener('click', () => loadAbsProfile());
 
@@ -4543,10 +4646,16 @@
     document.getElementById('btn-abs-submit').addEventListener('click', async () => {
       if (!absSession || !absSession.token) { showAbsPanel('login'); return; }
       try {
-        setLoading(true, 'Mengambil titik GPS...');
-        const gps = await requestGpsLocation();
-        setLoading(false);
-        const res = await runServer('submitNonAsnAttendance', [absSession.token, { lat: gps.lat, lng: gps.lng }], 'Menyimpan absensi...');
+        let gps = absCurrentGps;
+        if (!gps) {
+          setLoading(true, 'Mengambil titik GPS...');
+          gps = await requestGpsLocation();
+          setLoading(false);
+        }
+        const res = await runServer('submitNonAsnAttendance', [absSession.token, {
+          lat: gps.lat, lng: gps.lng, latRaw: gps.latRaw, lngRaw: gps.lngRaw,
+          accuracy: gps.acc, gpsTimestamp: gps.gpsTimestamp
+        }], 'Menyimpan absensi...');
         showToast(`Absen ${res.jenis} berhasil (${res.waktu}) — ${res.status}`);
         await loadAbsProfile();
       } catch (err) {
@@ -4558,13 +4667,23 @@
     // Leave form (Ijin / Sakit)
     document.getElementById('abs-leave-jenis').addEventListener('change', (e) => {
       document.getElementById('abs-leave-days-wrap').classList.toggle('hidden', e.target.value !== 'Sakit');
+      updateSickDaysInfo('abs-leave-tgl', 'abs-leave-tgl-end', 'abs-leave-days-info', 'Durasi');
+    });
+    ['abs-leave-tgl', 'abs-leave-tgl-end'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', () => updateSickDaysInfo('abs-leave-tgl', 'abs-leave-tgl-end', 'abs-leave-days-info', 'Durasi'));
     });
 
     document.getElementById('btn-abs-leave-submit').addEventListener('click', async () => {
       if (!absSession || !absSession.token) { showAbsPanel('login'); return; }
       const jenisIjin = document.getElementById('abs-leave-jenis').value;
       const tglMulai = document.getElementById('abs-leave-tgl').value || absGetWibParts().isoDate;
-      const lamaSakitHari = jenisIjin === 'Sakit' ? Number(document.getElementById('abs-leave-days').value || 1) : 1;
+      const tglSelesai = jenisIjin === 'Sakit' ? (document.getElementById('abs-leave-tgl-end').value || tglMulai) : tglMulai;
+      const lamaSakitHari = jenisIjin === 'Sakit' ? calcDaysInclusiveClient(tglMulai, tglSelesai) : 1;
+      if (jenisIjin === 'Sakit' && lamaSakitHari <= 0) {
+        showToast('Tanggal berakhir sakit tidak boleh lebih awal dari tanggal mulai.');
+        return;
+      }
       const alasan = document.getElementById('abs-leave-alasan').value.trim();
       const fileInput = document.getElementById('abs-leave-file');
       const file = fileInput.files && fileInput.files[0];
@@ -4584,7 +4703,7 @@
           reader.readAsDataURL(file);
         });
         const res = await runServer('submitNonAsnLeave', [absSession.token, {
-          jenisIjin, tglMulai, lamaSakitHari, alasan,
+          jenisIjin, tglMulai, tglSelesai, lamaSakitHari, alasan,
           fileName: file.name, fileMime: file.type, fileBase64: base64
         }], 'Mengunggah dokumen & menyimpan...');
         showToast(`Pengajuan ${res.keterangan} berhasil disimpan.`);
@@ -4597,11 +4716,7 @@
     });
 
     // Ganti Password Non ASN Modal
-    document.getElementById('btn-abs-prof-pass').addEventListener('click', () => {
-      document.getElementById('abs-pass-old').value = '';
-      document.getElementById('abs-pass-new').value = '';
-      document.getElementById('modal-abs-pass').classList.remove('hidden');
-    });
+
     ['btn-close-abs-pass', 'btn-cancel-abs-pass'].forEach(id => {
       document.getElementById(id).addEventListener('click', () => document.getElementById('modal-abs-pass').classList.add('hidden'));
     });
@@ -4652,7 +4767,16 @@
         document.getElementById('abs-edit-jenis').value = rec.jenisIjin || '';
         document.getElementById('abs-edit-masuk').value = rec.jamMasuk ? String(rec.jamMasuk).slice(0, 5) : '';
         document.getElementById('abs-edit-pulang').value = rec.jamPulang ? String(rec.jamPulang).slice(0, 5) : '';
-        document.getElementById('abs-edit-days').value = rec.lamaSakitHari || 1;
+        document.getElementById('abs-edit-tgl-start').value = rec.tglMulaiIjin || tgl;
+        const endDateFallback = (() => {
+          const dCount = Math.max(1, Number(rec.lamaSakitHari) || 1);
+          const pArr = (rec.tglMulaiIjin || tgl).split('-').map(Number);
+          const dt = new Date(Date.UTC(pArr[0], pArr[1] - 1, pArr[2] + dCount - 1));
+          return dt.toISOString().slice(0, 10);
+        })();
+        document.getElementById('abs-edit-tgl-end').value = endDateFallback;
+        const ef = document.getElementById('abs-edit-file'); if (ef) ef.value = '';
+        updateSickDaysInfo('abs-edit-tgl-start', 'abs-edit-tgl-end', 'abs-edit-days-info', 'Durasi sakit');
         document.getElementById('abs-edit-alasan').value = rec.alasanIjin || '';
         toggleAbsEditFields();
         document.getElementById('modal-abs-edit').classList.remove('hidden');
@@ -4663,7 +4787,13 @@
       const val = document.getElementById('abs-edit-jenis').value;
       document.getElementById('abs-edit-jam-wrap').classList.toggle('hidden', val === 'Ijin' || val === 'Sakit');
       document.getElementById('abs-edit-days-wrap').classList.toggle('hidden', val !== 'Sakit');
+      document.getElementById('abs-edit-file-wrap').classList.toggle('hidden', val !== 'Ijin' && val !== 'Sakit');
+      updateSickDaysInfo('abs-edit-tgl-start', 'abs-edit-tgl-end', 'abs-edit-days-info', 'Durasi sakit');
     }
+    ['abs-edit-tgl-start', 'abs-edit-tgl-end'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', () => updateSickDaysInfo('abs-edit-tgl-start', 'abs-edit-tgl-end', 'abs-edit-days-info', 'Durasi sakit'));
+    });
     document.getElementById('abs-edit-jenis').addEventListener('change', toggleAbsEditFields);
     ['btn-close-abs-edit', 'btn-cancel-abs-edit'].forEach(id => {
       document.getElementById(id).addEventListener('click', () => document.getElementById('modal-abs-edit').classList.add('hidden'));
@@ -4671,15 +4801,35 @@
     document.getElementById('btn-save-abs-edit').addEventListener('click', async () => {
       if (!isAdmin()) return;
       try {
+        const jenisVal = document.getElementById('abs-edit-jenis').value;
+        const startVal = jenisVal === 'Sakit' ? (document.getElementById('abs-edit-tgl-start').value || document.getElementById('abs-edit-tgl').value) : document.getElementById('abs-edit-tgl').value;
+        const endVal = jenisVal === 'Sakit' ? (document.getElementById('abs-edit-tgl-end').value || startVal) : startVal;
+        if (jenisVal === 'Sakit' && calcDaysInclusiveClient(startVal, endVal) <= 0) {
+          showToast('Tanggal berakhir sakit tidak boleh lebih awal dari tanggal mulai.');
+          return;
+        }
         const payload = {
           nik: document.getElementById('abs-edit-nik').value,
-          tanggal: document.getElementById('abs-edit-tgl').value,
-          jenisIjin: document.getElementById('abs-edit-jenis').value,
+          tanggal: startVal,
+          tglSelesai: endVal,
+          jenisIjin: jenisVal,
           jamMasuk: document.getElementById('abs-edit-masuk').value,
           jamPulang: document.getElementById('abs-edit-pulang').value,
-          lamaSakitHari: Number(document.getElementById('abs-edit-days').value || 1),
           alasanIjin: document.getElementById('abs-edit-alasan').value.trim()
         };
+        const ef = document.getElementById('abs-edit-file');
+        const efile = ef && ef.files && ef.files[0];
+        if ((jenisVal === 'Ijin' || jenisVal === 'Sakit') && efile) {
+          if (efile.size > 5 * 1024 * 1024) { showToast('Ukuran file maksimal 5 MB.'); return; }
+          payload.fileBase64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+            reader.onerror = () => reject(new Error('Gagal membaca file.'));
+            reader.readAsDataURL(efile);
+          });
+          payload.fileName = efile.name;
+          payload.fileMime = efile.type;
+        }
         const res = await runServer('adminUpdateAbsensiRecord', [sessionToken, payload], 'Menyimpan perubahan...');
         document.getElementById('modal-abs-edit').classList.add('hidden');
         showToast(`Absensi diperbarui: ${res.keterangan}`);
